@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pase a producción"
+  short_description: "Prepara pases por issues, hashes o ramas de Git"
+  default_prompt: "Usa $pase-produccion para preparar el pase de mi módulo a partir de números de requerimiento, hashes de commits o una rama."
