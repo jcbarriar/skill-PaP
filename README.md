@@ -104,12 +104,16 @@ Transfiere la carpeta completa en modo binario para conservar los bytes original
 bash deploy_ventas_20261223/deploy_ventas_20261223.sh
 ```
 
-**Rollback**, solo si necesitas restaurar los originales
+**Rollback**, solo si necesitas deshacer el pase
 
 ```bash
 bash deploy_ventas_20261223/backup/backup_ventas_20261223.sh
 ```
 
-Antes de copiar, el despliegue compara cada archivo del servidor con su respaldo y verifica que las altas no existan. Si hay diferencias, incluso de finales de línea, revisa la versión de producción antes de reintentar. **El rollback es manual y conserva los archivos nuevos.**
+Antes de copiar, el despliegue compara cada archivo del servidor con su respaldo y verifica que las altas no existan. Si hay diferencias, incluso de finales de línea, revisa la versión de producción antes de reintentar.
+
+**El rollback es manual. Restaura los reemplazos desde `backup/` y elimina únicamente los archivos nuevos del pase.** En el ejemplo, restaura `Precio.php` y elimina `descuento.js`. Conserva los directorios y los demás archivos del servidor.
+
+Si un archivo nuevo ya no existe, el rollback lo omite. Si cambió desde el despliegue o es un enlace simbólico, la comprobación previa detiene el rollback antes de restaurar o borrar archivos. Conserva el paquete completo para que el script pueda comparar los contenidos.
 
 Consulta [SKILL.md](pase-produccion/SKILL.md) para ver cómo trabajar con una copia local de producción, rutas distintas entre repositorios o conflictos de fusión.

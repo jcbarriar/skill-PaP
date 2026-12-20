@@ -276,32 +276,54 @@ def shell(files, folder, server, rollback):
             '}',
             '',
         ])
-    if not rollback and any(f.original is None for f in files.values()):
+    has_new = any(f.original is None for f in files.values())
+    if has_new:
         lines.extend([
             'alta() {',
             '    archivo "$1"',
-            '    [[ ! -e "$2" && ! -L "$2" ]] || fallar "$2"',
+            '    local dir="${2%/*}"',
+            '    while [[ -n "$dir" ]]; do',
+            '        [[ ! -L "$dir" ]] || fallar "$dir"',
+            '        dir="${dir%/*}"',
+            '    done',
+            '    [[ ! -L "$2" ]] || fallar "$2"',
+        ])
+        if rollback:
+            lines.extend([
+                '    [[ -e "$2" ]] || return 0',
+                '    archivo "$2"',
+                '    cmp -s -- "$2" "$1" || fallar "$2"',
+                '    if [[ "$3" == retirar ]]; then',
+                '        rm -- "$2"',
+                '    fi',
+            ])
+        else:
+            lines.append('    [[ ! -e "$2" ]] || fallar "$2"')
+        lines.extend([
             '}',
             '',
         ])
     dirs = set()
     copies = []
+    removals = []
     for name, file in files.items():
-        if rollback and file.original is None:
-            continue
         deploy = quote(f"{folder}/{file.packed}")
         backup = quote(f"{folder}/backup/{file.packed}")
-        source = backup if rollback else deploy
         dest = quote(f"{server}/{name}")
         if file.original is None:
-            lines.append(f"alta {source} {dest}")
+            lines.append(f"alta {deploy} {dest} verificar")
+            if rollback:
+                removals.append(f"alta {deploy} {dest} retirar")
+                continue
             dirs.add(quote(str(PurePosixPath(server, name).parent)))
         else:
             lines.append(f"verificar {backup} {dest} {deploy}")
+        source = backup if rollback else deploy
         copies.append(f"cp -- {source} {dest}")
     lines.append("")
     lines.extend(f"mkdir -p -- {d}" for d in sorted(dirs))
     lines.extend(copies)
+    lines.extend(removals)
     label = "Rollback" if rollback else "Despliegue"
     lines.append(f'echo "{label} finalizado correctamente."')
     return ("\n".join(lines) + "\n").encode("utf-8")
