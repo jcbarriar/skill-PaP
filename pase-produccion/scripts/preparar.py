@@ -256,6 +256,8 @@ def flatten(files, scripts):
 def shell(files, folder, server, rollback):
     lines = [
         "#!/bin/bash",
+        "# Si se invoca con sh, continuar en Bash antes de activar sus opciones.",
+        'if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi',
         "set -Eeuo pipefail",
         """trap 'echo "Error en línea $LINENO: $BASH_COMMAND" >&2' ERR""",
         f"# Ejecutar desde el directorio que contiene {folder}/",

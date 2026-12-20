@@ -98,6 +98,8 @@ bash -n deploy_ventas_20261223/backup/backup_ventas_20261223.sh
 
 Transfiere la carpeta completa en modo binario para conservar los bytes originales. Ambos scripts requieren Bash y `cmp` en el servidor y se ejecutan **desde la carpeta que contiene el paquete**.
 
+Si el manual indica `sh`, puedes usarlo en lugar de `bash` en los dos comandos de ejecución siguientes. Cuando `sh` utiliza otro intérprete, el script inicia Bash antes de activar sus opciones de control de errores.
+
 **Despliegue**, cuando corresponda aplicar el pase
 
 ```bash
