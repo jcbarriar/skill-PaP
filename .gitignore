@@ -1,0 +1,11 @@
+# Pases locales y copias comprimidas, en cualquier subcarpeta
+deploy_*/
+deploy_*.zip
+deploy_*.7z
+deploy_*.rar
+deploy_*.tar
+deploy_*.tar.gz
+deploy_*.tgz
+
+# Prompt original de trabajo
+PROMPT-pase-produccion.md
