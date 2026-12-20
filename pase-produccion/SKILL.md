@@ -1,6 +1,6 @@
 ---
 name: pase-produccion
-description: Prepara o revisa un pase a producción (PaP) de cualquier módulo por números de issues o requerimientos (#12345), hashes de commits, ramas o rangos Git. Genera archivos de reemplazo y altas, backup de producción y scripts Bash de despliegue y rollback.
+description: Prepara o revisa un pase a producción (PaP) de cualquier módulo por números de issues o requerimientos (#12345), hashes de commits, ramas o rangos Git. Genera archivos de reemplazo y altas, backup de producción y scripts de shell POSIX de despliegue y rollback.
 ---
 
 # Pase a producción
@@ -26,7 +26,7 @@ Acepta uno o varios identificadores separados por espacios, comas o saltos de l�
 
 Usa [scripts/preparar.py](scripts/preparar.py) con Python 3.10+ y Git. Desde otro directorio usa la ruta absoluta al script de esta skill. Ejecuta primero con `--plan`. Para selecciones puntuales fija el resultado revisado con `--commits` y los hashes completos en orden de historial o en el orden pedido, sin `--rama` ni `--issues`. Si ajustas la selección, repite el plan. Fija también producción por hash cuando corresponda. Genera sin `--plan` en un directorio final nuevo. Incluye en el resumen la correspondencia entre cada requerimiento y sus commits.
 
-```bash
+```sh
 python scripts/preparar.py --repo ./sistema --rama feature/ajuste --produccion origin/produccion --modulo ventas --fecha 2026-10-07 --servidor /var/www/html/ventas/v2 --salida ./pases --plan
 python scripts/preparar.py --repo ./desarrollo --rama main --issues 67215 62331 --destino ./estable --produccion main --modulo ventas --fecha 20261007 --servidor /srv/ventas --salida ./pases --plan
 ```
@@ -52,5 +52,5 @@ deploy_<modulo>_<AAAAMMDD>/
 Los nombres únicos van en la raíz de cada conjunto. Los repetidos conservan el sufijo de directorios que los distingue. El generador verifica el inventario y los SHA-256 al escribir.
 
 1. Contrasta cada destino de los `cp` con el diff y la raíz Linux. Comprueba cobertura de fuentes, respaldo de cada reemplazo, altas sin backup, directorios nuevos y ausencia de duplicados. En el rollback, verifica que las rutas de eliminación coincidan exactamente con las altas del inventario (`A`, ausentes en producción). No elimines reemplazos, directorios ni archivos ajenos al pase. Si un alta ya no existe, omítela. Si cambió o es un enlace, detén la reversión antes de modificar archivos. Revisa las fusiones contra el original y el cambio solicitado, sin pérdidas de contenido propio, marcadores ni dependencias inadvertidas. Usa las verificaciones de sintaxis pertinentes disponibles, como `php -l` y `node --check`, sobre los archivos a desplegar.
-2. Verifica LF sin BOM y ejecuta `bash -n` por separado sobre cada script, usando Git Bash en Windows. Para que el operador pueda invocarlos con `sh` según el manual, conserva el cambio a Bash antes de `set -Eeuo pipefail`. No ejecutes los scripts del pase para probarlos. Corrige fallos antes de declarar listo el paquete. Informa cualquier verificación pendiente.
-3. Entrega la ruta, las revisiones y fuente del backup, el resumen funcional, conteos de reemplazos, altas y respaldos, exclusiones, conflictos, dependencias y resultados. Indica los dos comandos `bash deploy_…/deploy_….sh` y `bash deploy_…/backup/backup_….sh` con sus nombres reales, desde el directorio padre del paquete completo. Los scripts requieren `cmp` y detienen la copia si el servidor difiere de lo esperado. **El rollback restaura los reemplazos y elimina únicamente los archivos nuevos del pase.**
+2. Verifica LF sin BOM y ejecuta `sh -n` por separado sobre cada script, usando `sh.exe` de Git en Windows. Los scripts deben empezar con `#!/bin/sh` y usar sintaxis POSIX, sin reiniciar el proceso con otro intérprete. No ejecutes los scripts del pase para probarlos. Corrige fallos antes de declarar listo el paquete. Informa cualquier verificación pendiente.
+3. Entrega la ruta, las revisiones y fuente del backup, el resumen funcional, conteos de reemplazos, altas y respaldos, exclusiones, conflictos, dependencias y resultados. Indica los dos comandos `sh deploy_…/deploy_….sh` y `sh deploy_…/backup/backup_….sh` con sus nombres reales, desde el directorio padre del paquete completo. Los scripts requieren `cmp` y detienen la copia si el servidor difiere de lo esperado. **El rollback restaura los reemplazos y elimina únicamente los archivos nuevos del pase.**

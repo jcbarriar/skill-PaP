@@ -2,7 +2,7 @@
 
 [**Descargar la última versión en ZIP**](https://github.com/jcbarriar/skill-PaP/archive/refs/heads/main.zip)
 
-La skill `pase-produccion` prepara una carpeta con los archivos nuevos y de reemplazo, los originales de producción en `backup/` y dos scripts Bash para desplegar y revertir el pase. Puedes usarla con un asistente que tenga acceso a tus repositorios locales o directamente desde la terminal.
+La skill `pase-produccion` prepara una carpeta con los archivos nuevos y de reemplazo, los originales de producción en `backup/` y dos scripts de shell POSIX para desplegar y revertir el pase. Puedes usarla con un asistente que tenga acceso a tus repositorios locales o directamente desde la terminal.
 
 **La preparación es local.** El generador no se conecta al servidor ni ejecuta el despliegue o el SQL.
 
@@ -10,7 +10,7 @@ La skill `pase-produccion` prepara una carpeta con los archivos nuevos y de reem
 
 1. Descarga el ZIP desde el enlace superior o desde **Code → Download ZIP** en GitHub y descomprímelo en tu equipo.
 2. Abre la carpeta extraída que contiene este `README.md`. Dentro encontrarás `pase-produccion/`. Conserva esa carpeta completa, ya que las instrucciones de `SKILL.md` utilizan el generador de `scripts/`.
-3. Abre una terminal en esa misma carpeta. Necesitas **Git** y **Python 3.10 o posterior**. Para validar los scripts también necesitas **Bash**. En Windows puedes usar Git Bash.
+3. Abre una terminal en esa misma carpeta. Necesitas **Git** y **Python 3.10 o posterior**. Para validar los scripts necesitas **sh**. En Windows puedes usar el ejecutable sh.exe incluido en Git para Windows.
 
 Comprueba las versiones y abre la ayuda del generador. Si tu equipo usa `python3` o `py`, sustituye `python` por ese comando. No necesitas instalar paquetes de Python adicionales.
 
@@ -91,25 +91,25 @@ Solo los reemplazos tienen respaldo. Si hay nombres repetidos, se conservan las 
 
 Revisa los archivos de reemplazo, los respaldos y las rutas de destino. Desde la carpeta de salida (`C:/pases/` en el ejemplo), comprueba la sintaxis de ambos scripts sin ejecutarlos.
 
-```bash
-bash -n deploy_ventas_20261223/deploy_ventas_20261223.sh
-bash -n deploy_ventas_20261223/backup/backup_ventas_20261223.sh
+```sh
+sh -n deploy_ventas_20261223/deploy_ventas_20261223.sh
+sh -n deploy_ventas_20261223/backup/backup_ventas_20261223.sh
 ```
 
-Transfiere la carpeta completa en modo binario para conservar los bytes originales. Ambos scripts requieren Bash y `cmp` en el servidor y se ejecutan **desde la carpeta que contiene el paquete**.
+Transfiere la carpeta completa en modo binario para conservar los bytes originales. Ambos scripts requieren `sh` y `cmp` en el servidor y se ejecutan **desde la carpeta que contiene el paquete**.
 
-Si el manual indica `sh`, puedes usarlo en lugar de `bash` en los dos comandos de ejecución siguientes. Cuando `sh` utiliza otro intérprete, el script inicia Bash antes de activar sus opciones de control de errores.
+Usa siempre `sh` para el despliegue y el rollback, como indica el manual. Los scripts se detienen si falla una copia.
 
 **Despliegue**, cuando corresponda aplicar el pase
 
-```bash
-bash deploy_ventas_20261223/deploy_ventas_20261223.sh
+```sh
+sh deploy_ventas_20261223/deploy_ventas_20261223.sh
 ```
 
 **Rollback**, solo si necesitas deshacer el pase
 
-```bash
-bash deploy_ventas_20261223/backup/backup_ventas_20261223.sh
+```sh
+sh deploy_ventas_20261223/backup/backup_ventas_20261223.sh
 ```
 
 Antes de copiar, el despliegue compara cada archivo del servidor con su respaldo y verifica que las altas no existan. Si hay diferencias, incluso de finales de línea, revisa la versión de producción antes de reintentar.

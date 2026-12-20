@@ -255,20 +255,17 @@ def flatten(files, scripts):
 
 def shell(files, folder, server, rollback):
     lines = [
-        "#!/bin/bash",
-        "# Si se invoca con sh, continuar en Bash antes de activar sus opciones.",
-        'if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi',
-        "set -Eeuo pipefail",
-        """trap 'echo "Error en línea $LINENO: $BASH_COMMAND" >&2' ERR""",
+        "#!/bin/sh",
+        "set -eu",
         f"# Ejecutar desde el directorio que contiene {folder}/",
         'fallar() { echo "Revisar archivo ausente o distinto: $1" >&2; exit 1; }',
-        'archivo() { [[ -f "$1" && ! -L "$1" ]] || fallar "$1"; }',
+        'archivo() { [ -f "$1" ] && [ ! -L "$1" ] || fallar "$1"; }',
         "",
     ]
     if any(f.original is not None for f in files.values()):
-        check = '    cmp -s -- "$2" "$1"'
+        check = '    cmp -s "$2" "$1"'
         if rollback:
-            check += ' || cmp -s -- "$2" "$3"'
+            check += ' || cmp -s "$2" "$3"'
         lines.extend([
             'verificar() {',
             '    archivo "$1"',
@@ -283,24 +280,24 @@ def shell(files, folder, server, rollback):
         lines.extend([
             'alta() {',
             '    archivo "$1"',
-            '    local dir="${2%/*}"',
-            '    while [[ -n "$dir" ]]; do',
-            '        [[ ! -L "$dir" ]] || fallar "$dir"',
+            '    dir="${2%/*}"',
+            '    while [ -n "$dir" ]; do',
+            '        [ ! -L "$dir" ] || fallar "$dir"',
             '        dir="${dir%/*}"',
             '    done',
-            '    [[ ! -L "$2" ]] || fallar "$2"',
+            '    [ ! -L "$2" ] || fallar "$2"',
         ])
         if rollback:
             lines.extend([
-                '    [[ -e "$2" ]] || return 0',
+                '    [ -e "$2" ] || return 0',
                 '    archivo "$2"',
-                '    cmp -s -- "$2" "$1" || fallar "$2"',
-                '    if [[ "$3" == retirar ]]; then',
+                '    cmp -s "$2" "$1" || fallar "$2"',
+                '    if [ "$3" = retirar ]; then',
                 '        rm -- "$2"',
                 '    fi',
             ])
         else:
-            lines.append('    [[ ! -e "$2" ]] || fallar "$2"')
+            lines.append('    [ ! -e "$2" ] || fallar "$2"')
         lines.extend([
             '}',
             '',
@@ -321,7 +318,7 @@ def shell(files, folder, server, rollback):
         else:
             lines.append(f"verificar {backup} {dest} {deploy}")
         source = backup if rollback else deploy
-        copies.append(f"cp -- {source} {dest}")
+        copies.append(f"cp {source} {dest}")
     lines.append("")
     lines.extend(f"mkdir -p -- {d}" for d in sorted(dirs))
     lines.extend(copies)
@@ -373,7 +370,7 @@ def package(args, files):
         require(actual == {k: sha256(v).digest() for k, v in payload.items()},
                 "El inventario o los hashes del paquete no coinciden.")
         stage.rename(target)
-    print("Inventario y SHA-256 verificados. Validar ambos .sh con bash -n.")
+    print("Inventario y SHA-256 verificados. Validar ambos .sh con sh -n.")
 
 
 def main():
