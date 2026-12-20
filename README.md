@@ -1,58 +1,73 @@
-# Pase a producción con Codex
+# Pase a producción desde Git
 
-`$pase-produccion` prepara una carpeta con los archivos nuevos y de reemplazo, los originales de producción en `backup/` y dos scripts Bash para desplegar y revertir el pase. Puedes seleccionar los cambios por requerimiento, hash de commit, rama o rango de Git.
+[**Descargar la última versión en ZIP**](https://github.com/jcbarriar/skill-PaP/archive/refs/heads/main.zip)
 
-**La preparación es local.** La skill no se conecta al servidor ni ejecuta el despliegue o el SQL.
+La skill `pase-produccion` prepara una carpeta con los archivos nuevos y de reemplazo, los originales de producción en `backup/` y dos scripts Bash para desplegar y revertir el pase. Puedes usarla con un asistente que tenga acceso a tus repositorios locales o directamente desde la terminal.
 
-## Instalación
+**La preparación es local.** El generador no se conecta al servidor ni ejecuta el despliegue o el SQL.
 
-Necesitas Codex, Git y Python 3.10 o posterior. El generador usa la biblioteca estándar de Python. Para validar los scripts necesitas Bash. En Windows puedes usar Git Bash.
+## Empezar desde el ZIP
 
-### Desde Codex
+1. Descarga el ZIP desde el enlace superior o desde **Code → Download ZIP** en GitHub y descomprímelo en tu equipo.
+2. Abre la carpeta extraída que contiene este `README.md`. Dentro encontrarás `pase-produccion/`. Conserva esa carpeta completa, ya que las instrucciones de `SKILL.md` utilizan el generador de `scripts/`.
+3. Abre una terminal en esa misma carpeta. Necesitas **Git** y **Python 3.10 o posterior**. Para validar los scripts también necesitas **Bash**. En Windows puedes usar Git Bash.
 
-Copia este mensaje en Codex. El enlace apunta a la carpeta que contiene `SKILL.md`.
+Comprueba las versiones y abre la ayuda del generador. Si tu equipo usa `python3` o `py`, sustituye `python` por ese comando. No necesitas instalar paquetes de Python adicionales.
 
-```text
-$skill-installer Instala la skill desde https://github.com/jcbarriar/skill-PaP/tree/main/pase-produccion
+```sh
+git --version
+python --version
+python pase-produccion/scripts/preparar.py --help
 ```
-
-En el siguiente turno, escribe `$pase-produccion` para invocarla. Puedes comprobar la instalación sin generar archivos con este mensaje.
-
-```text
-$pase-produccion Comprueba si tengo Git, Python y Bash disponibles y dime qué datos necesitas para preparar un pase. No generes el paquete.
-```
-
-### Instalación manual
-
-1. [Descarga el ZIP de la rama main](https://github.com/jcbarriar/skill-PaP/archive/refs/heads/main.zip) y descomprímelo.
-2. Copia la carpeta [pase-produccion](pase-produccion/) completa dentro de `~/.codex/skills/`. En Windows, abre `%USERPROFILE%\.codex\skills\` desde el Explorador. Si configuraste `CODEX_HOME`, usa la carpeta `skills` de esa ubicación.
-3. Comprueba que la ruta final sea `skills/pase-produccion/SKILL.md` y que `agents/` y `scripts/` estén junto a ese archivo. Abre una conversación nueva en Codex.
 
 ## Preparar un pase
 
-Comprueba que las referencias locales estén actualizadas y que la versión elegida para el respaldo coincida con lo instalado en el servidor. En este ejemplo, desarrollo y producción son dos repositorios locales distintos. Sustituye los datos de ejemplo por los de tu módulo.
+Elige una de las dos opciones. Los ejemplos usan dos repositorios locales distintos, uno de desarrollo y otro que refleja producción. Sustituye las rutas, las ramas, los requerimientos, el módulo y la fecha por los de tu pase. Comprueba que las referencias locales estén actualizadas y que el respaldo corresponda a la versión instalada en el servidor.
+
+### Opción 1 · Con un asistente
+
+Abre la carpeta extraída en tu asistente. Debe poder leer los dos repositorios, ejecutar Git y Python y escribir en la carpeta de salida. Si admite importar skills, selecciona la carpeta `pase-produccion/`. Si solicita un ZIP con `SKILL.md` en la raíz, comprime el **contenido** de esa carpeta.
+
+También puedes indicarle directamente qué archivo debe leer. Copia y adapta este mensaje.
 
 ```text
-$pase-produccion Prepara el pase del módulo ventas para el 23/12/2026.
+Lee pase-produccion/SKILL.md y sigue sus instrucciones para preparar
+el pase del módulo ventas del 23/12/2026.
 
 Busca los requerimientos #12345 y #12346 en la rama main de C:/proyectos/ventas.
 La rama main de C:/proyectos/gitlab/ventas representa producción.
 La ruta del módulo en el servidor es /var/www/html/ventas/.
 Guarda el paquete en C:/pases/.
+Primero muéstrame el plan con los commits y archivos afectados.
 ```
 
-Para revisar la selección antes de generar archivos, añade «Muéstrame solo el plan». Codex te indicará los commits y las rutas afectadas.
+Tras revisar el plan, pídele que genere y valide el paquete con los mismos commits.
 
-### Otras formas de seleccionar cambios
+### Opción 2 · Desde la terminal
 
-Conserva los demás datos del ejemplo y cambia la frase que indica qué buscar en el repositorio de desarrollo.
+Desde la carpeta que contiene este `README.md`, ejecuta el siguiente ejemplo en PowerShell. En Linux o macOS, ajusta las rutas locales y usa la terminal de tu equipo.
 
-| Selección | Ejemplo |
+```sh
+python pase-produccion/scripts/preparar.py --repo "C:/proyectos/ventas" --rama main --issues 12345 12346 --destino "C:/proyectos/gitlab/ventas" --produccion main --modulo ventas --fecha 20261223 --servidor /var/www/html/ventas/ --salida "C:/pases/" --plan
+```
+
+Con `--plan` se muestran los commits, las rutas y los totales sin crear el paquete. `M` identifica un reemplazo y `A` un archivo nuevo.
+
+Para generar el paquete con las versiones que acabas de revisar, repite el comando con tres cambios.
+
+1. Sustituye `--rama main --issues 12345 12346` por `--commits` seguido de los hashes completos en el orden mostrado.
+2. Sustituye `--produccion main` por `--produccion` seguido del hash de producción.
+3. Quita `--plan`. Si la carpeta del pase ya existe, elige otra ubicación de salida para conservar la anterior.
+
+### Cómo elegir los cambios
+
+| Qué pedir al asistente | Selección equivalente en la terminal |
 | --- | --- |
-| Commits concretos | Usa los commits `a1b2c3d` y `e4f5a6b` de `C:/proyectos/ventas`. |
-| Requerimiento y commit | En la rama `main` de `C:/proyectos/ventas`, incluye `#12345` y también el commit `e4f5a6b`. |
-| Rama completa | En `C:/proyectos/ventas`, toma los cambios de `feature/descuentos` desde su base `a1b2c3d`. |
-| Rango | En `C:/proyectos/ventas`, usa el rango `a1b2c3d..e4f5a6b`. El primer commit queda excluido. |
+| Los requerimientos `#12345` y `#12346` de `main` | `--rama main --issues 12345 12346` |
+| Solo los commits `a1b2c3d` y `e4f5a6b` | `--commits a1b2c3d e4f5a6b` |
+| El requerimiento `#12345` y además el commit `e4f5a6b` de `main` | `--rama main --issues 12345 --commits e4f5a6b` |
+| La rama `feature/descuentos` desde su base `a1b2c3d` | `--rama feature/descuentos --base a1b2c3d` |
+| El rango `a1b2c3d..e4f5a6b`, excluyendo el primer commit | `--base a1b2c3d --rama e4f5a6b` |
 
 La búsqueda de `#12345` revisa el título y el cuerpo de los commits de la rama indicada. Un requerimiento puede abarcar varios commits. Si un commit coincide con varias referencias, se aplica una sola vez. Si falta alguna referencia o un hash abreviado es ambiguo, resuélvelo antes de continuar.
 
@@ -74,7 +89,14 @@ Solo los reemplazos tienen respaldo. Si hay nombres repetidos, se conservan las 
 
 ## Antes de desplegar
 
-Revisa el resumen de Codex, los destinos de las copias y las validaciones pendientes. Transfiere la carpeta completa en modo binario para conservar los bytes originales. Ambos scripts requieren Bash y `cmp` en el servidor y se ejecutan **desde la carpeta que contiene el paquete**.
+Revisa los archivos de reemplazo, los respaldos y las rutas de destino. Desde la carpeta de salida (`C:/pases/` en el ejemplo), comprueba la sintaxis de ambos scripts sin ejecutarlos.
+
+```bash
+bash -n deploy_ventas_20261223/deploy_ventas_20261223.sh
+bash -n deploy_ventas_20261223/backup/backup_ventas_20261223.sh
+```
+
+Transfiere la carpeta completa en modo binario para conservar los bytes originales. Ambos scripts requieren Bash y `cmp` en el servidor y se ejecutan **desde la carpeta que contiene el paquete**.
 
 **Despliegue**, cuando corresponda aplicar el pase
 
