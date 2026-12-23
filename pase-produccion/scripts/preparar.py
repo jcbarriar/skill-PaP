@@ -262,16 +262,29 @@ def shell(files, folder, server, rollback):
         'archivo() { [ -f "$1" ] && [ ! -L "$1" ] || fallar "$1"; }',
         "",
     ]
-    if any(f.original is not None for f in files.values()):
-        check = '    cmp -s "$2" "$1"'
-        if rollback:
-            check += ' || cmp -s "$2" "$3"'
+    has_replacements = any(f.original is not None for f in files.values())
+    if has_replacements and not rollback:
+        lines.extend([
+            'mismo_contenido() {',
+            '    cmp -s "$1" "$2" || diff --binary --strip-trailing-cr -q -- "$1" "$2" >/dev/null',
+            '}',
+            '',
+        ])
+    if has_replacements:
         lines.extend([
             'verificar() {',
             '    archivo "$1"',
             '    archivo "$2"',
-            '    archivo "$3"',
-            check + ' || fallar "$2"',
+        ])
+        if not rollback:
+            lines.extend([
+                '    archivo "$3"',
+                '    if ! mismo_contenido "$2" "$1"; then',
+                '        echo "Aviso: el archivo del servidor difiere del respaldo y será reemplazado: $2" >&2',
+                '        diff --binary --strip-trailing-cr -u -- "$1" "$2" >&2 || [ "$?" -eq 1 ] || fallar "$2"',
+                '    fi',
+            ])
+        lines.extend([
             '}',
             '',
         ])
@@ -315,6 +328,8 @@ def shell(files, folder, server, rollback):
                 removals.append(f"alta {deploy} {dest} retirar")
                 continue
             dirs.add(quote(str(PurePosixPath(server, name).parent)))
+        elif rollback:
+            lines.append(f"verificar {backup} {dest}")
         else:
             lines.append(f"verificar {backup} {dest} {deploy}")
         source = backup if rollback else deploy

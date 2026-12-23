@@ -96,7 +96,7 @@ sh -n deploy_ventas_20261223/deploy_ventas_20261223.sh
 sh -n deploy_ventas_20261223/backup/backup_ventas_20261223.sh
 ```
 
-Transfiere la carpeta completa en modo binario para conservar los bytes originales. Ambos scripts requieren `sh` y `cmp` en el servidor y se ejecutan **desde la carpeta que contiene el paquete**.
+Transfiere la carpeta completa en modo binario para conservar los bytes originales. Ejecuta ambos scripts **desde la carpeta que contiene el paquete**. Durante el despliegue, los reemplazos se verifican con `cmp` y, si los bytes difieren, con GNU `diff` para aceptar diferencias exclusivamente entre LF y CRLF. Si cambia el contenido de un reemplazo, el despliegue muestra el diff entre el respaldo y el archivo del servidor y continúa. El rollback restaura los respaldos de los reemplazos sin comparar su contenido y exige coincidencia byte por byte antes de retirar un alta.
 
 Usa siempre `sh` para el despliegue y el rollback, como indica el manual. Los scripts se detienen si falla una copia.
 
