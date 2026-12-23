@@ -1,6 +1,6 @@
 # Pase a producción desde Git
 
-[**Descargar la última versión en ZIP**](https://github.com/jcbarriar/skill-PaP/archive/refs/heads/main.zip)
+[**Descargar la última versión en ZIP**](https://github.com/jcbarriar/skill-PaP/archive/refs/tags/v1.0.0.zip)
 
 La skill `pase-produccion` prepara una carpeta con los archivos nuevos y de reemplazo, los originales de producción en `backup/` y dos scripts de shell POSIX para desplegar y revertir el pase. Puedes usarla con un asistente que tenga acceso a tus repositorios locales o directamente desde la terminal.
 
